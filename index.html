@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ledger &mdash; Asset &amp; Equipment Return Register</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --bg:#f2f3ec;
+  --bg-alt:#e8e9df;
+  --paper:#fffefa;
+  --paper-alt:#fbfaf4;
+  --ink:#1e241b;
+  --ink-soft:#5b6455;
+  --ink-faint:#8b937f;
+  --line:#d7d8c9;
+  --line-strong:#c2c4ae;
+  --brand:#2f5233;
+  --brand-dark:#1b2420;
+  --brand-soft:#e3ead9;
+  --brass:#b8863b;
+  --brass-dark:#8f6a2c;
+  --brass-soft:#f6ecd7;
+  --rust:#a53a2c;
+  --rust-soft:#f7e3de;
+  --moss:#3e7c59;
+  --moss-soft:#e1efe4;
+  --amber:#c07f1f;
+  --amber-soft:#f8ecd6;
+  --shadow: 0 1px 2px rgba(30,36,27,0.06), 0 6px 20px -8px rgba(30,36,27,0.18);
+  --radius: 10px;
+  --font-display:'Fraunces', serif;
+  --font-body:'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono:'IBM Plex Mono', monospace;
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:var(--font-body);
+  background:var(--bg);
+  color:var(--ink);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--brass-soft);}
+button{font-family:inherit;}
+input,select,textarea{font-family:inherit;}
+::-webkit-scrollbar{width:10px;height:10px;}
+::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:8px;}
+::-webkit-scrollbar-track{background:transparent;}
+
+/* ============ APP SHELL ============ */
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh;}
+@media (max-width: 900px){ .app{grid-template-columns:1fr;} .sidebar{position:sticky;top:0;z-index:40;} }
+
+/* ---- Sidebar ---- */
+.sidebar{
+  background:var(--brand-dark);
+  color:#e9ede4;
+  padding:22px 16px 18px;
+  display:flex;flex-direction:column;
+  gap:6px;
+}
+.brand{
+  display:flex;align-items:center;gap:10px;
+  padding:2px 6px 18px;
+  border-bottom:1px solid rgba(233,237,228,0.12);
+  margin-bottom:14px;
+}
+.brand-mark{
+  width:38px;height:38px;border-radius:8px;
+  background:linear-gradient(155deg,var(--brass) 0%, var(--brass-dark) 100%);
+  display:flex;align-items:center;justify-content:center;
+  color:#241a08;font-family:var(--font-display);font-weight:700;font-size:18px;
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,0.18);
+  flex-shrink:0;
+}
+.brand-text{line-height:1.15;}
+.brand-text .t1{font-family:var(--font-display);font-weight:600;font-size:16.5px;letter-spacing:.2px;}
+.brand-text .t2{font-size:10.5px;color:#aab5a2;letter-spacing:.14em;text-transform:uppercase;margin-top:2px;}
+
+.nav-group-label{
+  font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:#7f8c76;
+  padding:14px 10px 6px;
+}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;border-radius:8px;
+  color:#d3d9c9;text-decoration:none;font-size:14px;font-weight:500;
+  cursor:pointer;border:none;background:none;width:100%;text-align:left;
+  transition:background .15s ease, color .15s ease;
+}
+.nav-item svg{width:17px;height:17px;flex-shrink:0;opacity:.85;}
+.nav-item:hover{background:rgba(233,237,228,0.08);color:#fff;}
+.nav-item.active{background:var(--brass);color:#241a08;font-weight:600;}
+.nav-item.active svg{opacity:1;}
+.nav-count{
+  margin-left:auto;font-family:var(--font-mono);font-size:11px;
+  background:rgba(233,237,228,0.12);padding:1px 7px;border-radius:20px;
+  color:#c7cebb;
+}
+.nav-item.active .nav-count{background:rgba(36,26,8,0.18);color:#241a08;}
+
+.sidebar-foot{
+  margin-top:auto;padding-top:14px;border-top:1px solid rgba(233,237,228,0.12);
+  font-size:11.5px;color:#7f8c76;line-height:1.5;
+}
+.sidebar-foot b{color:#c7cebb;}
+
+/* ---- Main ---- */
+.main{padding:26px 34px 60px;max-width:1280px;}
+@media (max-width:700px){ .main{padding:18px 16px 50px;} }
+
+.topbar{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:18px;
+  flex-wrap:wrap;margin-bottom:22px;
+}
+.page-title{font-family:var(--font-display);font-size:28px;font-weight:600;margin:0;}
+.page-sub{color:var(--ink-soft);font-size:13.5px;margin-top:4px;}
+.topbar-actions{display:flex;gap:8px;flex-wrap:wrap;}
+
+.btn{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:9px 15px;border-radius:8px;border:1px solid var(--line-strong);
+  background:var(--paper);color:var(--ink);font-size:13.5px;font-weight:500;
+  cursor:pointer;transition:all .15s ease;white-space:nowrap;
+}
+.btn svg{width:15px;height:15px;}
+.btn:hover{border-color:var(--brand);color:var(--brand);}
+.btn-primary{background:var(--brand);border-color:var(--brand);color:#fff;}
+.btn-primary:hover{background:var(--brand-dark);border-color:var(--brand-dark);color:#fff;}
+.btn-ghost{background:transparent;border-color:transparent;color:var(--ink-soft);}
+.btn-ghost:hover{background:var(--bg-alt);border-color:var(--bg-alt);color:var(--ink);}
+.btn-danger{color:var(--rust);}
+.btn-danger:hover{border-color:var(--rust);}
+.btn-sm{padding:6px 10px;font-size:12.5px;border-radius:6px;}
+.btn:disabled{opacity:.45;cursor:not-allowed;}
+
+/* ============ STAT CARDS ============ */
+.stats-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:22px;}
+@media (max-width:1050px){.stats-row{grid-template-columns:repeat(2,1fr);}}
+@media (max-width:520px){.stats-row{grid-template-columns:1fr;}}
+.stat-card{
+  background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+  padding:15px 16px;position:relative;overflow:hidden;
+}
+.stat-card::before{
+  content:'';position:absolute;top:0;left:0;width:4px;height:100%;background:var(--stat-color,var(--brand));
+}
+.stat-num{font-family:var(--font-display);font-size:27px;font-weight:600;line-height:1;}
+.stat-label{font-size:11.5px;color:var(--ink-soft);margin-top:6px;letter-spacing:.03em;}
+
+/* ============ ALERT STRIP ============ */
+.alert-strip{
+  display:flex;align-items:center;gap:12px;
+  background:var(--rust-soft);border:1px solid #eccbc4;color:#7a2a1f;
+  padding:12px 16px;border-radius:var(--radius);margin-bottom:20px;font-size:13.5px;
+}
+.alert-strip svg{width:18px;height:18px;flex-shrink:0;}
+.alert-strip a, .alert-strip .link-btn{color:#7a2a1f;font-weight:600;text-decoration:underline;cursor:pointer;background:none;border:none;font-size:13.5px;font-family:inherit;}
+
+/* ============ SEARCH BAR ============ */
+.search-wrap{position:relative;flex:1;min-width:230px;}
+.search-wrap svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--ink-faint);}
+.search-input{
+  width:100%;padding:10px 12px 10px 36px;border-radius:8px;border:1px solid var(--line-strong);
+  background:var(--paper);font-size:14px;color:var(--ink);
+}
+.search-input:focus{outline:2px solid var(--brand-soft);border-color:var(--brand);}
+
+.filters-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px;}
+.chip-select{
+  padding:8px 10px;border-radius:8px;border:1px solid var(--line-strong);background:var(--paper);
+  font-size:13px;color:var(--ink-soft);
+}
+.status-chips{display:flex;gap:6px;flex-wrap:wrap;}
+.chip{
+  padding:7px 13px;border-radius:20px;border:1px solid var(--line-strong);
+  font-size:12.5px;font-weight:600;background:var(--paper);color:var(--ink-soft);cursor:pointer;
+  letter-spacing:.02em;
+}
+.chip.active{background:var(--ink);border-color:var(--ink);color:#fff;}
+.chip[data-c="active"].active{background:var(--brand);border-color:var(--brand);}
+.chip[data-c="overdue"].active{background:var(--rust);border-color:var(--rust);}
+.chip[data-c="due-soon"].active{background:var(--amber);border-color:var(--amber);}
+.chip[data-c="returned"].active{background:var(--moss);border-color:var(--moss);}
+
+/* ============ TABLE / TAG CARDS ============ */
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;}
+.table-scroll{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:760px;}
+thead th{
+  text-align:left;padding:11px 14px;background:var(--paper-alt);
+  font-size:10.8px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);
+  border-bottom:1px solid var(--line);white-space:nowrap;
+}
+tbody td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover{background:var(--paper-alt);}
+.cell-code{font-family:var(--font-mono);font-size:12.3px;color:var(--brand-dark);background:var(--brand-soft);padding:2px 7px;border-radius:5px;white-space:nowrap;}
+.cell-primary{font-weight:600;}
+.cell-sub{color:var(--ink-faint);font-size:12px;margin-top:1px;}
+.row-actions{display:flex;gap:6px;justify-content:flex-end;}
+.icon-btn{
+  width:28px;height:28px;border-radius:6px;border:1px solid transparent;background:transparent;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink-soft);
+}
+.icon-btn:hover{background:var(--bg-alt);color:var(--ink);}
+.icon-btn svg{width:15px;height:15px;}
+
+/* ---- Stamp / status badge (signature element) ---- */
+.stamp{
+  display:inline-flex;align-items:center;gap:5px;
+  font-family:var(--font-display);font-weight:600;font-size:11px;
+  letter-spacing:.09em;text-transform:uppercase;
+  padding:4px 10px 4px 9px;border-radius:3px;
+  border:1.5px solid currentColor;
+  transform:rotate(-2deg);
+  position:relative;
+}
+.stamp::after{
+  content:'';position:absolute;inset:2px;border:1px solid currentColor;border-radius:2px;opacity:.5;
+}
+.stamp-active{color:var(--brand);background:var(--brand-soft);}
+.stamp-overdue{color:var(--rust);background:var(--rust-soft);}
+.stamp-due-soon{color:var(--amber);background:var(--amber-soft);}
+.stamp-returned{color:var(--moss);background:var(--moss-soft);}
+
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;background:currentColor;}
+
+.empty-state{
+  padding:60px 20px;text-align:center;color:var(--ink-soft);
+}
+.empty-state svg{width:42px;height:42px;color:var(--line-strong);margin-bottom:10px;}
+.empty-state h3{font-family:var(--font-display);font-size:18px;margin:0 0 6px;color:var(--ink);}
+.empty-state p{margin:0 0 16px;font-size:13.5px;}
+
+/* ============ ASSET TAG CARDS (dashboard recent / employee assets) ============ */
+.tag-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}
+.tag-card{
+  background:var(--paper);border:1px solid var(--line);border-radius:8px;
+  padding:14px 14px 14px 16px;position:relative;
+  border-left:3px dashed var(--line-strong);
+}
+.tag-card::before{
+  content:'';position:absolute;left:-6px;top:50%;transform:translateY(-50%);
+  width:11px;height:11px;border-radius:50%;background:var(--bg);border:1px solid var(--line-strong);
+}
+.tag-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;}
+.tag-name{font-weight:600;font-size:14px;}
+.tag-meta{font-size:12.3px;color:var(--ink-soft);margin-top:2px;}
+.tag-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:11.8px;color:var(--ink-faint);}
+
+/* ============ TWO COLUMN DASH LAYOUT ============ */
+.dash-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;align-items:start;}
+@media (max-width:980px){.dash-grid{grid-template-columns:1fr;}}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 16px;}
+.card h3{font-family:var(--font-display);font-size:16px;margin:0 0 3px;}
+.card .card-sub{font-size:12px;color:var(--ink-soft);margin-bottom:14px;}
+
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:12.8px;}
+.bar-label{width:120px;flex-shrink:0;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bar-track{flex:1;height:9px;background:var(--bg-alt);border-radius:5px;overflow:hidden;}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--brand),var(--moss));border-radius:5px;}
+.bar-val{width:26px;text-align:right;font-family:var(--font-mono);color:var(--ink-soft);flex-shrink:0;}
+
+.activity-item{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:12.8px;}
+.activity-item:last-child{border-bottom:none;}
+.activity-dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0;}
+.activity-text b{font-weight:600;}
+.activity-time{color:var(--ink-faint);font-size:11.3px;margin-top:2px;}
+
+/* ============ MODAL ============ */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(20,24,17,0.5);backdrop-filter:blur(2px);
+  display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;
+  z-index:100;overflow-y:auto;
+}
+.modal{
+  background:var(--paper);border-radius:14px;width:100%;max-width:640px;
+  box-shadow:0 20px 60px -10px rgba(0,0,0,0.35);
+  animation:modalIn .18s ease;
+}
+@keyframes modalIn{from{opacity:0;transform:translateY(8px) scale(.985);}to{opacity:1;transform:none;}}
+.modal-head{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:20px 22px 14px;border-bottom:1px solid var(--line);
+}
+.modal-head h2{font-family:var(--font-display);font-size:19px;margin:0;}
+.modal-body{padding:18px 22px;max-height:70vh;overflow-y:auto;}
+.modal-foot{padding:14px 22px 20px;display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--line);}
+.close-x{background:none;border:none;cursor:pointer;color:var(--ink-soft);width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;}
+.close-x:hover{background:var(--bg-alt);color:var(--ink);}
+.close-x svg{width:17px;height:17px;}
+
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.form-grid .full{grid-column:1/-1;}
+@media (max-width:560px){.form-grid{grid-template-columns:1fr;}}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--ink-soft);margin-bottom:5px;letter-spacing:.02em;}
+.field input, .field select, .field textarea{
+  width:100%;padding:9px 11px;border:1px solid var(--line-strong);border-radius:7px;
+  font-size:13.7px;color:var(--ink);background:var(--paper-alt);
+}
+.field input:focus, .field select:focus, .field textarea:focus{outline:2px solid var(--brand-soft);border-color:var(--brand);background:#fff;}
+.field .hint{font-size:11px;color:var(--ink-faint);margin-top:4px;}
+.checkline{display:flex;align-items:center;gap:7px;font-size:12.8px;color:var(--ink-soft);margin-top:6px;}
+.checkline input{width:auto;}
+
+.tabs{display:flex;gap:2px;background:var(--bg-alt);border-radius:9px;padding:3px;margin-bottom:16px;width:fit-content;}
+.tab-btn{padding:7px 15px;border-radius:7px;border:none;background:none;font-size:13px;font-weight:500;color:var(--ink-soft);cursor:pointer;}
+.tab-btn.active{background:#fff;color:var(--ink);box-shadow:var(--shadow);}
+
+/* ============ TOAST ============ */
+#toast-region{position:fixed;bottom:20px;right:20px;z-index:200;display:flex;flex-direction:column;gap:8px;}
+.toast{
+  background:var(--brand-dark);color:#fff;padding:11px 16px;border-radius:8px;font-size:13.3px;
+  box-shadow:0 8px 24px -6px rgba(0,0,0,0.4);display:flex;align-items:center;gap:8px;
+  animation:toastIn .2s ease;max-width:320px;
+}
+.toast.err{background:var(--rust);}
+@keyframes toastIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+
+.hidden{display:none !important;}
+.mono{font-family:var(--font-mono);}
+.muted{color:var(--ink-soft);}
+.small{font-size:12px;}
+
+footer.note{margin-top:24px;font-size:11.5px;color:var(--ink-faint);text-align:center;}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">H</div>
+      <div class="brand-text">
+        <div class="t1">The Ledger</div>
+        <div class="t2">Asset Register</div>
+      </div>
+    </div>
+
+    <div class="nav-group-label">Overview</div>
+    <button class="nav-item active" data-view="dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+      Dashboard
+    </button>
+
+    <div class="nav-group-label">Registers</div>
+    <button class="nav-item" data-view="assets">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11l3 3v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>
+      Assets
+      <span class="nav-count" id="nav-count-assets">0</span>
+    </button>
+    <button class="nav-item" data-view="employees">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c0-3.6 2.5-6 5.5-6s5.5 2.4 5.5 6"/><circle cx="17.3" cy="8.6" r="2.4"/><path d="M15.5 14.2c2.6.3 4.5 2.5 4.5 5.8"/></svg>
+      Employees
+      <span class="nav-count" id="nav-count-employees">0</span>
+    </button>
+
+    <div class="nav-group-label">Data</div>
+    <button class="nav-item" data-action="export">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+      Export CSV
+    </button>
+    <button class="nav-item" data-action="import">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V3m0 0l-4 4m4-4l4 4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+      Import CSV
+    </button>
+    <input type="file" id="import-file" accept=".csv" class="hidden">
+
+    <div class="sidebar-foot">
+      Data lives only in <b>this browser</b>, on this device — nothing is sent anywhere. Export a CSV backup regularly.
+    </div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <main class="main">
+
+    <!-- ---------- DASHBOARD VIEW ---------- -->
+    <section id="view-dashboard">
+      <div class="topbar">
+        <div>
+          <h1 class="page-title">Good day 👋</h1>
+          <div class="page-sub" id="today-line">Register overview</div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-primary" data-action="add-asset">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+            Issue new asset
+          </button>
+        </div>
+      </div>
+
+      <div class="stats-row" id="stats-row"></div>
+      <div id="overdue-alert"></div>
+
+      <div class="filters-row">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input type="text" class="search-input" id="dash-search" placeholder="Search by staff name, asset name, or asset code…">
+        </div>
+        <div class="status-chips" id="dash-chips">
+          <button class="chip active" data-c="all">All</button>
+          <button class="chip" data-c="active">Issued</button>
+          <button class="chip" data-c="due-soon">Due soon</button>
+          <button class="chip" data-c="overdue">Overdue</button>
+          <button class="chip" data-c="returned">Returned</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Employee</th><th>Asset</th><th>Code</th><th>Received</th><th>Due</th><th>Returned</th><th>Status</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="dash-table-body"></tbody>
+          </table>
+        </div>
+        <div id="dash-empty" class="empty-state hidden">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <h3>No matching assets</h3>
+          <p>Try a different search term or clear filters.</p>
+        </div>
+      </div>
+
+      <div style="height:22px"></div>
+
+      <div class="dash-grid">
+        <div class="card">
+          <h3>By asset category</h3>
+          <div class="card-sub">Top equipment types currently on the register</div>
+          <div id="category-bars"></div>
+        </div>
+        <div class="card">
+          <h3>Recent activity</h3>
+          <div class="card-sub">Latest issues and returns</div>
+          <div id="activity-feed"></div>
+        </div>
+      </div>
+
+      <footer class="note">HFR Ledger · Asset &amp; Equipment Return Register · built for field-office record keeping</footer>
+    </section>
+
+    <!-- ---------- ASSETS VIEW ---------- -->
+    <section id="view-assets" class="hidden">
+      <div class="topbar">
+        <div>
+          <h1 class="page-title">Asset register</h1>
+          <div class="page-sub">Every item issued, its holder, and its return status</div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-primary" data-action="add-asset">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+            Issue new asset
+          </button>
+        </div>
+      </div>
+
+      <div class="filters-row">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input type="text" class="search-input" id="asset-search" placeholder="Search assets, codes, employees, departments…">
+        </div>
+        <select class="chip-select" id="asset-dept-filter"><option value="">All departments</option></select>
+        <div class="status-chips" id="asset-chips">
+          <button class="chip active" data-c="all">All</button>
+          <button class="chip" data-c="active">Issued</button>
+          <button class="chip" data-c="due-soon">Due soon</button>
+          <button class="chip" data-c="overdue">Overdue</button>
+          <button class="chip" data-c="returned">Returned</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Employee</th><th>Asset</th><th>Code / Serial</th><th>Received</th><th>Due</th><th>Returned</th><th>Status</th><th style="text-align:right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="asset-table-body"></tbody>
+          </table>
+        </div>
+        <div id="asset-empty" class="empty-state hidden">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 4h11l3 3v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/></svg>
+          <h3>No assets yet</h3>
+          <p>Start by issuing your first asset to a staff member.</p>
+          <button class="btn btn-primary" data-action="add-asset">Issue new asset</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- EMPLOYEES VIEW ---------- -->
+    <section id="view-employees" class="hidden">
+      <div class="topbar">
+        <div>
+          <h1 class="page-title">Employee directory</h1>
+          <div class="page-sub">Everyone who has held office equipment — active or departed</div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-primary" data-action="add-employee">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+            Add employee
+          </button>
+        </div>
+      </div>
+
+      <div class="filters-row">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input type="text" class="search-input" id="emp-search" placeholder="Search employees…">
+        </div>
+        <div class="status-chips">
+          <button class="chip active" data-ec="all">All</button>
+          <button class="chip" data-ec="active">Active</button>
+          <button class="chip" data-ec="left">Left the job</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>Name</th><th>Department / Role</th><th>Status</th><th>Assets held</th><th>Not yet returned</th><th style="text-align:right">Actions</th></tr>
+            </thead>
+            <tbody id="emp-table-body"></tbody>
+          </table>
+        </div>
+        <div id="emp-empty" class="empty-state hidden">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c0-3.6 2.5-6 5.5-6s5.5 2.4 5.5 6"/></svg>
+          <h3>No employees yet</h3>
+          <p>Add your team so you can start issuing assets to them.</p>
+          <button class="btn btn-primary" data-action="add-employee">Add employee</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ================= ASSET MODAL ================= -->
+<div class="modal-overlay hidden" id="asset-modal-overlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="asset-modal-title">Issue new asset</h2>
+      <button class="close-x" data-close="asset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <form id="asset-form">
+        <input type="hidden" id="a-id">
+        <div class="form-grid">
+          <div class="field full">
+            <label>Assigned to *</label>
+            <select id="a-employee" required></select>
+            <div class="hint">Don't see them? <button type="button" class="btn btn-sm btn-ghost" style="padding:2px 6px" id="a-new-emp-btn">+ add employee</button></div>
+          </div>
+
+          <div class="field">
+            <label>Asset name *</label>
+            <input type="text" id="a-name" placeholder="e.g. Dell Laptop Latitude 5490" required>
+          </div>
+          <div class="field">
+            <label>Asset code</label>
+            <input type="text" id="a-code" placeholder="e.g. OFC-14-P002-020">
+            <div class="hint">Follows your office tag pattern — leave blank if untagged.</div>
+          </div>
+
+          <div class="field">
+            <label>Model number</label>
+            <input type="text" id="a-model" placeholder="e.g. Latitude E6440">
+          </div>
+          <div class="field">
+            <label>Serial number</label>
+            <input type="text" id="a-serial" placeholder="Manufacturer serial no.">
+          </div>
+
+          <div class="field full">
+            <label>Description</label>
+            <input type="text" id="a-desc" placeholder="Any extra detail about the item">
+          </div>
+
+          <div class="field">
+            <label>Date received *</label>
+            <input type="date" id="a-received" required>
+          </div>
+          <div class="field">
+            <label>Due date to return</label>
+            <input type="date" id="a-due">
+            <label class="checkline"><input type="checkbox" id="a-no-due"> No fixed due date (return on job end)</label>
+          </div>
+
+          <div class="field">
+            <label>Date returned</label>
+            <input type="date" id="a-return">
+            <div class="hint">Leave blank while the asset is still with the employee.</div>
+          </div>
+          <div class="field">
+            <label>Department</label>
+            <input type="text" id="a-dept" list="dept-list" placeholder="e.g. Communication">
+            <datalist id="dept-list"></datalist>
+          </div>
+
+          <div class="field full">
+            <label>Remarks</label>
+            <textarea id="a-remarks" rows="2" placeholder="e.g. Transferred to..., damaged condition, WFH returned…"></textarea>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-close="asset">Cancel</button>
+      <button class="btn btn-primary" id="a-save">Save asset</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= EMPLOYEE MODAL ================= -->
+<div class="modal-overlay hidden" id="emp-modal-overlay">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-head">
+      <h2 id="emp-modal-title">Add employee</h2>
+      <button class="close-x" data-close="emp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <form id="emp-form">
+        <input type="hidden" id="e-id">
+        <div class="form-grid">
+          <div class="field full">
+            <label>Full name *</label>
+            <input type="text" id="e-name" required placeholder="e.g. Milan Dhakal">
+          </div>
+          <div class="field full">
+            <label>Department / Role</label>
+            <input type="text" id="e-dept" list="dept-list" placeholder="e.g. Program &amp; M&amp;E">
+          </div>
+          <div class="field full">
+            <label>Status</label>
+            <select id="e-status">
+              <option value="active">Active</option>
+              <option value="left">Left the job</option>
+            </select>
+            <div class="hint">Marking someone as "left" keeps their asset history intact and flags anything they haven't returned.</div>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-close="emp">Cancel</button>
+      <button class="btn btn-primary" id="e-save">Save employee</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-region"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+   STORAGE
+   ============================================================ */
+const LS_KEY_EMP = "ledger_employees_v1";
+const LS_KEY_AST = "ledger_assets_v1";
+
+function loadEmployees(){ try{ return JSON.parse(localStorage.getItem(LS_KEY_EMP)) || []; }catch(e){ return []; } }
+function loadAssets(){ try{ return JSON.parse(localStorage.getItem(LS_KEY_AST)) || []; }catch(e){ return []; } }
+function saveEmployees(){ localStorage.setItem(LS_KEY_EMP, JSON.stringify(state.employees)); }
+function saveAssets(){ localStorage.setItem(LS_KEY_AST, JSON.stringify(state.assets)); }
+
+let state = {
+  employees: loadEmployees(),
+  assets: loadAssets(),
+  view: "dashboard",
+  dashFilter: "all",
+  dashSearch: "",
+  assetFilter: "all",
+  assetSearch: "",
+  assetDept: "",
+  empFilter: "all",
+  empSearch: ""
+};
+
+function uid(prefix){ return prefix + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+/* seed a little demo data on very first run so the app isn't empty */
+if(state.employees.length === 0 && state.assets.length === 0 && !localStorage.getItem("ledger_seeded_v1")){
+  const e1 = {id: uid("emp"), name:"Milan Dhakal", dept:"Program & M&E", status:"active"};
+  const e2 = {id: uid("emp"), name:"Regeena Regmi", dept:"Communication", status:"active"};
+  const e3 = {id: uid("emp"), name:"Sample Departed Staff", dept:"Field Office", status:"left"};
+  state.employees = [e1,e2,e3];
+  state.assets = [
+    {id:uid("ast"), employeeId:e1.id, name:"Dell Latitude Laptop", code:"HFR-ELC-CO-495", model:"Latitude 5490", serial:"", desc:"", dept:"Program & M&E", received: isoDaysAgo(90), due:"", returned:"", remarks:""},
+    {id:uid("ast"), employeeId:e2.id, name:"Samsung Galaxy Tablet", code:"HFR-ELC-HPN-609", model:"Tab A7 LTE", serial:"", desc:"", dept:"Communication", received: isoDaysAgo(20), due: isoDaysFromNow(5), returned:"", remarks:""},
+    {id:uid("ast"), employeeId:e3.id, name:"Motorbike", code:"BA 62 PA 1021", model:"", serial:"", desc:"", dept:"Field Office", received: isoDaysAgo(400), due: isoDaysAgo(10), returned:"", remarks:"Awaiting handover after departure"}
+  ];
+  saveEmployees(); saveAssets();
+  localStorage.setItem("ledger_seeded_v1","1");
+}
+
+function isoDaysAgo(n){ const d=new Date(); d.setDate(d.getDate()-n); return d.toISOString().slice(0,10); }
+function isoDaysFromNow(n){ const d=new Date(); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+function fmtDate(iso){
+  if(!iso) return "—";
+  const d = new Date(iso+"T00:00:00");
+  if(isNaN(d)) return "—";
+  return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+}
+function getEmployee(id){ return state.employees.find(e=>e.id===id); }
+function employeeName(id){ const e=getEmployee(id); return e ? e.name : "Unknown"; }
+
+function getStatus(asset){
+  if(asset.returned) return "returned";
+  if(asset.due){
+    const due = new Date(asset.due+"T00:00:00");
+    const today = new Date(todayISO()+"T00:00:00");
+    const diffDays = Math.round((due-today)/86400000);
+    if(diffDays < 0) return "overdue";
+    if(diffDays <= 14) return "due-soon";
+  }
+  return "active";
+}
+const STATUS_LABEL = {active:"Issued", "due-soon":"Due soon", overdue:"Overdue", returned:"Returned"};
+const STATUS_ICON = {
+  active:'<span class="dot"></span>',
+  "due-soon":'<span class="dot"></span>',
+  overdue:'<span class="dot"></span>',
+  returned:'<span class="dot"></span>'
+};
+function stampHTML(status){
+  return `<span class="stamp stamp-${status}">${STATUS_ICON[status]}${STATUS_LABEL[status]}</span>`;
+}
+
+function toast(msg, isErr){
+  const region = document.getElementById("toast-region");
+  const t = document.createElement("div");
+  t.className = "toast" + (isErr ? " err" : "");
+  t.textContent = msg;
+  region.appendChild(t);
+  setTimeout(()=>{ t.style.opacity="0"; t.style.transition="opacity .3s"; setTimeout(()=>t.remove(),300); }, 2600);
+}
+
+function allDepartments(){
+  const set = new Set();
+  state.employees.forEach(e=>{ if(e.dept) set.add(e.dept); });
+  state.assets.forEach(a=>{ if(a.dept) set.add(a.dept); });
+  return Array.from(set).sort();
+}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+document.querySelectorAll(".nav-item[data-view]").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    state.view = btn.dataset.view;
+    document.querySelectorAll(".nav-item[data-view]").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    ["dashboard","assets","employees"].forEach(v=>{
+      document.getElementById("view-"+v).classList.toggle("hidden", v !== state.view);
+    });
+    renderAll();
+  });
+});
+
+/* ============================================================
+   RENDER: DASHBOARD
+   ============================================================ */
+function renderDashboardHeader(){
+  const d = new Date();
+  document.getElementById("today-line").textContent =
+    d.toLocaleDateString('en-GB',{weekday:'long', day:'numeric', month:'long', year:'numeric'}) + " · Register overview";
+}
+
+function computeStats(){
+  const total = state.assets.length;
+  let issued=0, overdue=0, dueSoon=0, returned=0;
+  state.assets.forEach(a=>{
+    const s = getStatus(a);
+    if(s==="active") issued++;
+    else if(s==="overdue") overdue++;
+    else if(s==="due-soon") dueSoon++;
+    else if(s==="returned") returned++;
+  });
+  const activeEmployees = state.employees.filter(e=>e.status==="active").length;
+  return {total, issued, overdue, dueSoon, returned, activeEmployees};
+}
+
+function renderStats(){
+  const s = computeStats();
+  const cards = [
+    {label:"Total assets on register", num:s.total, color:"var(--brand)"},
+    {label:"Currently issued", num:s.issued, color:"var(--brand)"},
+    {label:"Due soon (14 days)", num:s.dueSoon, color:"var(--amber)"},
+    {label:"Overdue for return", num:s.overdue, color:"var(--rust)"},
+    {label:"Active employees", num:s.activeEmployees, color:"var(--moss)"}
+  ];
+  document.getElementById("stats-row").innerHTML = cards.map(c=>`
+    <div class="stat-card" style="--stat-color:${c.color}">
+      <div class="stat-num">${c.num}</div>
+      <div class="stat-label">${c.label}</div>
+    </div>
+  `).join("");
+}
+
+function renderOverdueAlert(){
+  const s = computeStats();
+  const box = document.getElementById("overdue-alert");
+  if(s.overdue === 0){ box.innerHTML=""; return; }
+  box.innerHTML = `
+    <div class="alert-strip">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+      <div><b>${s.overdue}</b> asset${s.overdue>1?'s are':' is'} past its return date.
+      <button class="link-btn" id="jump-overdue">Show overdue items</button></div>
+    </div>`;
+  document.getElementById("jump-overdue").addEventListener("click", ()=>{
+    state.dashFilter = "overdue";
+    document.querySelectorAll("#dash-chips .chip").forEach(c=>c.classList.toggle("active", c.dataset.c==="overdue"));
+    renderDashTable();
+  });
+}
+
+function filteredDashAssets(){
+  const q = state.dashSearch.trim().toLowerCase();
+  return state.assets.filter(a=>{
+    if(state.dashFilter !== "all" && getStatus(a) !== state.dashFilter) return false;
+    if(!q) return true;
+    const emp = employeeName(a.employeeId).toLowerCase();
+    return emp.includes(q) || (a.name||"").toLowerCase().includes(q) || (a.code||"").toLowerCase().includes(q);
+  }).sort((a,b)=> (b.received||"").localeCompare(a.received||""));
+}
+
+function assetRowHTML(a, showActions){
+  const status = getStatus(a);
+  return `
+    <tr data-id="${a.id}">
+      <td><div class="cell-primary">${escapeHTML(employeeName(a.employeeId))}</div>${a.dept?`<div class="cell-sub">${escapeHTML(a.dept)}</div>`:""}</td>
+      <td><div class="cell-primary">${escapeHTML(a.name)}</div>${a.model?`<div class="cell-sub">${escapeHTML(a.model)}</div>`:""}</td>
+      <td>${a.code?`<span class="cell-code">${escapeHTML(a.code)}</span>`:'<span class="muted small">—</span>'}</td>
+      <td>${fmtDate(a.received)}</td>
+      <td>${a.due?fmtDate(a.due):'<span class="muted small">—</span>'}</td>
+      <td>${a.returned?fmtDate(a.returned):'<span class="muted small">—</span>'}</td>
+      <td>${stampHTML(status)}</td>
+      <td>
+        ${showActions ? `<div class="row-actions">
+          ${!a.returned ? `<button class="icon-btn" title="Mark returned" data-quick-return="${a.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg></button>`:""}
+          <button class="icon-btn" title="Edit" data-edit-asset="${a.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
+          <button class="icon-btn btn-danger" title="Delete" data-del-asset="${a.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m2 0v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6h14z"/></svg></button>
+        </div>` : ""}
+      </td>
+    </tr>`;
+}
+
+function renderDashTable(){
+  const rows = filteredDashAssets();
+  document.getElementById("dash-table-body").innerHTML = rows.map(a=>assetRowHTML(a, true)).join("");
+  document.getElementById("dash-empty").classList.toggle("hidden", rows.length>0);
+  attachRowActions();
+}
+
+function renderCategoryBars(){
+  const counts = {};
+  state.assets.forEach(a=>{
+    const key = (a.name||"Other").split(" ").slice(0,3).join(" ");
+    counts[key] = (counts[key]||0)+1;
+  });
+  const entries = Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const max = entries.length ? entries[0][1] : 1;
+  const el = document.getElementById("category-bars");
+  if(entries.length===0){ el.innerHTML = '<p class="muted small">No assets recorded yet.</p>'; return; }
+  el.innerHTML = entries.map(([k,v])=>`
+    <div class="bar-row">
+      <div class="bar-label" title="${escapeHTML(k)}">${escapeHTML(k)}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${(v/max*100).toFixed(0)}%"></div></div>
+      <div class="bar-val">${v}</div>
+    </div>`).join("");
+}
+
+function renderActivityFeed(){
+  const items = [];
+  state.assets.forEach(a=>{
+    if(a.returned) items.push({date:a.returned, text:`<b>${escapeHTML(employeeName(a.employeeId))}</b> returned <b>${escapeHTML(a.name)}</b>`, color:"var(--moss)"});
+    if(a.received) items.push({date:a.received, text:`<b>${escapeHTML(employeeName(a.employeeId))}</b> received <b>${escapeHTML(a.name)}</b>`, color:"var(--brand)"});
+  });
+  items.sort((x,y)=> y.date.localeCompare(x.date));
+  const top = items.slice(0,8);
+  const el = document.getElementById("activity-feed");
+  if(top.length===0){ el.innerHTML = '<p class="muted small">Nothing logged yet.</p>'; return; }
+  el.innerHTML = top.map(it=>`
+    <div class="activity-item">
+      <span class="activity-dot" style="background:${it.color}"></span>
+      <div><div class="activity-text">${it.text}</div><div class="activity-time">${fmtDate(it.date)}</div></div>
+    </div>`).join("");
+}
+
+/* ============================================================
+   RENDER: ASSETS VIEW
+   ============================================================ */
+function filteredAssets(){
+  const q = state.assetSearch.trim().toLowerCase();
+  return state.assets.filter(a=>{
+    if(state.assetFilter !== "all" && getStatus(a) !== state.assetFilter) return false;
+    if(state.assetDept && a.dept !== state.assetDept) return false;
+    if(!q) return true;
+    const emp = employeeName(a.employeeId).toLowerCase();
+    return emp.includes(q) || (a.name||"").toLowerCase().includes(q) || (a.code||"").toLowerCase().includes(q) || (a.dept||"").toLowerCase().includes(q);
+  }).sort((a,b)=> (b.received||"").localeCompare(a.received||""));
+}
+
+function renderAssetDeptFilter(){
+  const sel = document.getElementById("asset-dept-filter");
+  const current = sel.value;
+  const depts = allDepartments();
+  sel.innerHTML = `<option value="">All departments</option>` + depts.map(d=>`<option value="${escapeHTML(d)}">${escapeHTML(d)}</option>`).join("");
+  sel.value = depts.includes(current) ? current : "";
+}
+
+function renderAssetTable(){
+  const rows = filteredAssets();
+  document.getElementById("asset-table-body").innerHTML = rows.map(a=>assetRowHTML(a, true)).join("");
+  document.getElementById("asset-empty").classList.toggle("hidden", rows.length>0);
+  attachRowActions();
+}
+
+function attachRowActions(){
+  document.querySelectorAll("[data-edit-asset]").forEach(b=> b.onclick = ()=> openAssetModal(b.dataset.editAsset));
+  document.querySelectorAll("[data-del-asset]").forEach(b=> b.onclick = ()=> deleteAsset(b.dataset.delAsset));
+  document.querySelectorAll("[data-quick-return]").forEach(b=> b.onclick = ()=> quickReturn(b.dataset.quickReturn));
+}
+
+function quickReturn(id){
+  const a = state.assets.find(x=>x.id===id);
+  if(!a) return;
+  a.returned = todayISO();
+  saveAssets();
+  toast(`Marked "${a.name}" as returned`);
+  renderAll();
+}
+
+function deleteAsset(id){
+  const a = state.assets.find(x=>x.id===id);
+  if(!a) return;
+  if(!confirm(`Remove "${a.name}" (${a.code||'no code'}) from the register? This can't be undone.`)) return;
+  state.assets = state.assets.filter(x=>x.id!==id);
+  saveAssets();
+  toast("Asset removed");
+  renderAll();
+}
+
+/* ============================================================
+   RENDER: EMPLOYEES VIEW
+   ============================================================ */
+function employeeAssetStats(empId){
+  const assets = state.assets.filter(a=>a.employeeId===empId);
+  const notReturned = assets.filter(a=>!a.returned).length;
+  return {total: assets.length, notReturned};
+}
+
+function filteredEmployees(){
+  const q = state.empSearch.trim().toLowerCase();
+  return state.employees.filter(e=>{
+    if(state.empFilter !== "all" && e.status !== state.empFilter) return false;
+    if(!q) return true;
+    return e.name.toLowerCase().includes(q) || (e.dept||"").toLowerCase().includes(q);
+  }).sort((a,b)=>a.name.localeCompare(b.name));
+}
+
+function renderEmployeeTable(){
+  const rows = filteredEmployees();
+  document.getElementById("emp-table-body").innerHTML = rows.map(e=>{
+    const stats = employeeAssetStats(e.id);
+    const statusBadge = e.status === "left"
+      ? `<span class="stamp stamp-overdue">Left the job</span>`
+      : `<span class="stamp stamp-active">Active</span>`;
+    return `
+      <tr data-id="${e.id}">
+        <td><div class="cell-primary">${escapeHTML(e.name)}</div></td>
+        <td>${e.dept ? escapeHTML(e.dept) : '<span class="muted small">—</span>'}</td>
+        <td>${statusBadge}</td>
+        <td>${stats.total}</td>
+        <td>${stats.notReturned > 0 ? `<span class="stamp stamp-overdue">${stats.notReturned} pending</span>` : '<span class="muted small">All returned</span>'}</td>
+        <td>
+          <div class="row-actions">
+            <button class="icon-btn" title="Edit" data-edit-emp="${e.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
+            <button class="icon-btn btn-danger" title="Delete" data-del-emp="${e.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m2 0v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6h14z"/></svg></button>
+          </div>
+        </td>
+      </tr>`;
+  }).join("");
+  document.getElementById("emp-empty").classList.toggle("hidden", rows.length>0);
+  document.querySelectorAll("[data-edit-emp]").forEach(b=> b.onclick = ()=> openEmployeeModal(b.dataset.editEmp));
+  document.querySelectorAll("[data-del-emp]").forEach(b=> b.onclick = ()=> deleteEmployee(b.dataset.delEmp));
+}
+
+function deleteEmployee(id){
+  const e = getEmployee(id);
+  if(!e) return;
+  const linked = state.assets.filter(a=>a.employeeId===id).length;
+  const msg = linked > 0
+    ? `${e.name} has ${linked} asset record(s) linked. Deleting them will remove that history too. Continue?`
+    : `Remove ${e.name} from the directory?`;
+  if(!confirm(msg)) return;
+  state.employees = state.employees.filter(x=>x.id!==id);
+  state.assets = state.assets.filter(a=>a.employeeId!==id);
+  saveEmployees(); saveAssets();
+  toast("Employee removed");
+  renderAll();
+}
+
+/* ============================================================
+   NAV COUNTS
+   ============================================================ */
+function renderNavCounts(){
+  document.getElementById("nav-count-assets").textContent = state.assets.length;
+  document.getElementById("nav-count-employees").textContent = state.employees.length;
+}
+
+/* ============================================================
+   DEPT LIST (datalist)
+   ============================================================ */
+function renderDeptDatalist(){
+  document.getElementById("dept-list").innerHTML = allDepartments().map(d=>`<option value="${escapeHTML(d)}">`).join("");
+}
+
+/* ============================================================
+   MASTER RENDER
+   ============================================================ */
+function renderAll(){
+  renderNavCounts();
+  renderDeptDatalist();
+  if(state.view === "dashboard"){
+    renderDashboardHeader();
+    renderStats();
+    renderOverdueAlert();
+    renderDashTable();
+    renderCategoryBars();
+    renderActivityFeed();
+  } else if(state.view === "assets"){
+    renderAssetDeptFilter();
+    renderAssetTable();
+  } else if(state.view === "employees"){
+    renderEmployeeTable();
+  }
+}
+
+function escapeHTML(str){
+  return String(str==null?"":str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+/* ============================================================
+   FILTER / SEARCH EVENTS
+   ============================================================ */
+document.getElementById("dash-search").addEventListener("input", e=>{ state.dashSearch = e.target.value; renderDashTable(); });
+document.querySelectorAll("#dash-chips .chip").forEach(c=>{
+  c.addEventListener("click", ()=>{
+    document.querySelectorAll("#dash-chips .chip").forEach(x=>x.classList.remove("active"));
+    c.classList.add("active");
+    state.dashFilter = c.dataset.c;
+    renderDashTable();
+  });
+});
+
+document.getElementById("asset-search").addEventListener("input", e=>{ state.assetSearch = e.target.value; renderAssetTable(); });
+document.getElementById("asset-dept-filter").addEventListener("change", e=>{ state.assetDept = e.target.value; renderAssetTable(); });
+document.querySelectorAll("#asset-chips .chip").forEach(c=>{
+  c.addEventListener("click", ()=>{
+    document.querySelectorAll("#asset-chips .chip").forEach(x=>x.classList.remove("active"));
+    c.classList.add("active");
+    state.assetFilter = c.dataset.c;
+    renderAssetTable();
+  });
+});
+
+document.getElementById("emp-search").addEventListener("input", e=>{ state.empSearch = e.target.value; renderEmployeeTable(); });
+document.querySelectorAll('[data-ec]').forEach(c=>{
+  c.addEventListener("click", ()=>{
+    document.querySelectorAll('[data-ec]').forEach(x=>x.classList.remove("active"));
+    c.classList.add("active");
+    state.empFilter = c.dataset.ec;
+    renderEmployeeTable();
+  });
+});
+
+/* ============================================================
+   ASSET MODAL
+   ============================================================ */
+const assetOverlay = document.getElementById("asset-modal-overlay");
+function populateEmployeeSelect(){
+  const sel = document.getElementById("a-employee");
+  const activeOnes = state.employees.filter(e=>e.status==="active");
+  const leftOnes = state.employees.filter(e=>e.status==="left");
+  let html = "";
+  if(activeOnes.length) html += `<optgroup label="Active">` + activeOnes.map(e=>`<option value="${e.id}">${escapeHTML(e.name)}</option>`).join("") + `</optgroup>`;
+  if(leftOnes.length) html += `<optgroup label="Left the job">` + leftOnes.map(e=>`<option value="${e.id}">${escapeHTML(e.name)}</option>`).join("") + `</optgroup>`;
+  if(!activeOnes.length && !leftOnes.length) html = `<option value="">Add an employee first</option>`;
+  sel.innerHTML = html;
+}
+
+function openAssetModal(id){
+  populateEmployeeSelect();
+  document.getElementById("asset-form").reset();
+  document.getElementById("a-no-due").checked = false;
+  document.getElementById("a-due").disabled = false;
+  if(id){
+    const a = state.assets.find(x=>x.id===id);
+    document.getElementById("asset-modal-title").textContent = "Edit asset";
+    document.getElementById("a-id").value = a.id;
+    document.getElementById("a-employee").value = a.employeeId;
+    document.getElementById("a-name").value = a.name || "";
+    document.getElementById("a-code").value = a.code || "";
+    document.getElementById("a-model").value = a.model || "";
+    document.getElementById("a-serial").value = a.serial || "";
+    document.getElementById("a-desc").value = a.desc || "";
+    document.getElementById("a-received").value = a.received || "";
+    document.getElementById("a-due").value = a.due || "";
+    document.getElementById("a-return").value = a.returned || "";
+    document.getElementById("a-dept").value = a.dept || "";
+    document.getElementById("a-remarks").value = a.remarks || "";
+  } else {
+    document.getElementById("asset-modal-title").textContent = "Issue new asset";
+    document.getElementById("a-id").value = "";
+    document.getElementById("a-received").value = todayISO();
+  }
+  assetOverlay.classList.remove("hidden");
+}
+function closeAssetModal(){ assetOverlay.classList.add("hidden"); }
+
+document.getElementById("a-no-due").addEventListener("change", e=>{
+  document.getElementById("a-due").disabled = e.target.checked;
+  if(e.target.checked) document.getElementById("a-due").value = "";
+});
+
+document.getElementById("a-new-emp-btn").addEventListener("click", ()=>{
+  openEmployeeModal(null, true);
+});
+
+document.querySelectorAll('[data-close="asset"]').forEach(b=> b.addEventListener("click", closeAssetModal));
+assetOverlay.addEventListener("click", e=>{ if(e.target === assetOverlay) closeAssetModal(); });
+
+document.getElementById("a-save").addEventListener("click", ()=>{
+  const employeeId = document.getElementById("a-employee").value;
+  const name = document.getElementById("a-name").value.trim();
+  const received = document.getElementById("a-received").value;
+  if(!employeeId){ toast("Please choose who this asset is assigned to", true); return; }
+  if(!name){ toast("Please enter an asset name", true); return; }
+  if(!received){ toast("Please enter the date received", true); return; }
+
+  const id = document.getElementById("a-id").value;
+  const data = {
+    employeeId,
+    name,
+    code: document.getElementById("a-code").value.trim(),
+    model: document.getElementById("a-model").value.trim(),
+    serial: document.getElementById("a-serial").value.trim(),
+    desc: document.getElementById("a-desc").value.trim(),
+    received,
+    due: document.getElementById("a-no-due").checked ? "" : document.getElementById("a-due").value,
+    returned: document.getElementById("a-return").value,
+    dept: document.getElementById("a-dept").value.trim(),
+    remarks: document.getElementById("a-remarks").value.trim()
+  };
+
+  if(id){
+    const a = state.assets.find(x=>x.id===id);
+    Object.assign(a, data);
+    toast("Asset updated");
+  } else {
+    state.assets.push(Object.assign({id: uid("ast")}, data));
+    toast("Asset issued and logged");
+  }
+  saveAssets();
+  closeAssetModal();
+  renderAll();
+});
+
+/* ============================================================
+   EMPLOYEE MODAL
+   ============================================================ */
+const empOverlay = document.getElementById("emp-modal-overlay");
+let returnToAssetModalAfterEmp = false;
+
+function openEmployeeModal(id, fromAssetModal){
+  returnToAssetModalAfterEmp = !!fromAssetModal;
+  document.getElementById("emp-form").reset();
+  if(id){
+    const e = getEmployee(id);
+    document.getElementById("emp-modal-title").textContent = "Edit employee";
+    document.getElementById("e-id").value = e.id;
+    document.getElementById("e-name").value = e.name;
+    document.getElementById("e-dept").value = e.dept || "";
+    document.getElementById("e-status").value = e.status;
+  } else {
+    document.getElementById("emp-modal-title").textContent = "Add employee";
+    document.getElementById("e-id").value = "";
+    document.getElementById("e-status").value = "active";
+  }
+  if(fromAssetModal) assetOverlay.classList.add("hidden");
+  empOverlay.classList.remove("hidden");
+}
+function closeEmployeeModal(){
+  empOverlay.classList.add("hidden");
+  if(returnToAssetModalAfterEmp){ assetOverlay.classList.remove("hidden"); returnToAssetModalAfterEmp = false; }
+}
+document.querySelectorAll('[data-close="emp"]').forEach(b=> b.addEventListener("click", closeEmployeeModal));
+empOverlay.addEventListener("click", e=>{ if(e.target === empOverlay) closeEmployeeModal(); });
+
+document.getElementById("e-save").addEventListener("click", ()=>{
+  const name = document.getElementById("e-name").value.trim();
+  if(!name){ toast("Please enter a name", true); return; }
+  const id = document.getElementById("e-id").value;
+  const data = {
+    name,
+    dept: document.getElementById("e-dept").value.trim(),
+    status: document.getElementById("e-status").value
+  };
+  let newEmpId = id;
+  if(id){
+    Object.assign(getEmployee(id), data);
+    toast("Employee updated");
+  } else {
+    newEmpId = uid("emp");
+    state.employees.push(Object.assign({id:newEmpId}, data));
+    toast("Employee added");
+  }
+  saveEmployees();
+  closeEmployeeModal();
+  if(returnToAssetModalAfterEmp){
+    populateEmployeeSelect();
+    document.getElementById("a-employee").value = newEmpId;
+  }
+  renderAll();
+});
+
+/* ============================================================
+   TOP-LEVEL ACTION BUTTONS (add asset / add employee, in multiple places)
+   ============================================================ */
+document.querySelectorAll('[data-action="add-asset"]').forEach(b=> b.addEventListener("click", ()=>{
+  if(state.employees.length === 0){
+    toast("Add an employee first, then issue their asset", true);
+    openEmployeeModal(null, false);
+    return;
+  }
+  openAssetModal(null);
+}));
+document.querySelectorAll('[data-action="add-employee"]').forEach(b=> b.addEventListener("click", ()=> openEmployeeModal(null, false)));
+
+/* ============================================================
+   EXPORT / IMPORT CSV
+   ============================================================ */
+function csvEscape(v){
+  v = v==null ? "" : String(v);
+  if(/[",\n]/.test(v)) return '"' + v.replace(/"/g,'""') + '"';
+  return v;
+}
+document.querySelector('[data-action="export"]').addEventListener("click", ()=>{
+  const headers = ["Employee Name","Department","Employee Status","Asset Name","Asset Code","Model Number","Serial Number","Description","Received Date","Due Date","Returned Date","Status","Remarks"];
+  const lines = [headers.join(",")];
+  state.assets.forEach(a=>{
+    const emp = getEmployee(a.employeeId) || {name:"Unknown", dept:"", status:""};
+    lines.push([
+      emp.name, a.dept || emp.dept, emp.status, a.name, a.code, a.model, a.serial, a.desc,
+      a.received, a.due, a.returned, STATUS_LABEL[getStatus(a)], a.remarks
+    ].map(csvEscape).join(","));
+  });
+  const blob = new Blob([lines.join("\n")], {type:"text/csv;charset=utf-8;"});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "asset_equipment_return_list.csv";
+  link.click();
+  URL.revokeObjectURL(url);
+  toast("CSV exported");
+});
+
+document.querySelector('[data-action="import"]').addEventListener("click", ()=>{
+  document.getElementById("import-file").click();
+});
+document.getElementById("import-file").addEventListener("change", e=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev=>{
+    try{
+      const rows = parseCSV(ev.target.result);
+      if(rows.length < 2){ toast("CSV appears empty", true); return; }
+      const header = rows[0].map(h=>h.trim().toLowerCase());
+      const idx = (label)=> header.findIndex(h=>h.includes(label));
+      const iName = idx("employee name") >=0 ? idx("employee name") : idx("employee");
+      const iAssetName = idx("asset name");
+      const iCode = idx("asset code");
+      const iModel = idx("model");
+      const iSerial = idx("serial");
+      const iDesc = idx("description");
+      const iDept = idx("department");
+      const iReceived = idx("received");
+      const iDue = idx("due");
+      const iReturned = idx("return");
+      const iRemarks = idx("remark");
+
+      let added = 0;
+      for(let r=1; r<rows.length; r++){
+        const row = rows[r];
+        if(!row || row.every(c=>!c || !c.trim())) continue;
+        const empName = (iName>=0 ? row[iName] : "").trim();
+        const assetName = (iAssetName>=0 ? row[iAssetName] : "").trim();
+        if(!empName && !assetName) continue;
+
+        let emp = state.employees.find(e=>e.name.toLowerCase() === empName.toLowerCase());
+        if(!emp && empName){
+          emp = {id: uid("emp"), name: empName, dept: iDept>=0 ? (row[iDept]||"").trim() : "", status:"active"};
+          state.employees.push(emp);
+        }
+        if(!emp) continue;
+
+        state.assets.push({
+          id: uid("ast"),
+          employeeId: emp.id,
+          name: assetName || "Unnamed asset",
+          code: iCode>=0 ? (row[iCode]||"").trim() : "",
+          model: iModel>=0 ? (row[iModel]||"").trim() : "",
+          serial: iSerial>=0 ? (row[iSerial]||"").trim() : "",
+          desc: iDesc>=0 ? (row[iDesc]||"").trim() : "",
+          dept: iDept>=0 ? (row[iDept]||"").trim() : "",
+          received: iReceived>=0 ? toISO(row[iReceived]) : "",
+          due: iDue>=0 ? toISO(row[iDue]) : "",
+          returned: iReturned>=0 ? toISO(row[iReturned]) : "",
+          remarks: iRemarks>=0 ? (row[iRemarks]||"").trim() : ""
+        });
+        added++;
+      }
+      saveEmployees(); saveAssets();
+      toast(`Imported ${added} asset record(s)`);
+      renderAll();
+    }catch(err){
+      console.error(err);
+      toast("Could not read that CSV file", true);
+    }
+    e.target.value = "";
+  };
+  reader.readAsText(file);
+});
+
+function toISO(v){
+  if(!v) return "";
+  v = v.trim();
+  if(!v) return "";
+  // Try native Date parse first (handles YYYY-MM-DD, MM/DD/YYYY, etc.)
+  let d = new Date(v);
+  if(!isNaN(d)) return d.toISOString().slice(0,10);
+  return "";
+}
+
+function parseCSV(text){
+  const rows = [];
+  let row = [], field = "", inQuotes = false;
+  for(let i=0; i<text.length; i++){
+    const c = text[i], next = text[i+1];
+    if(inQuotes){
+      if(c === '"' && next === '"'){ field += '"'; i++; }
+      else if(c === '"'){ inQuotes = false; }
+      else field += c;
+    } else {
+      if(c === '"'){ inQuotes = true; }
+      else if(c === ','){ row.push(field); field=""; }
+      else if(c === '\n'){ row.push(field); rows.push(row); row=[]; field=""; }
+      else if(c === '\r'){ /* skip */ }
+      else field += c;
+    }
+  }
+  if(field.length || row.length){ row.push(field); rows.push(row); }
+  return rows.filter(r=> r.length>1 || (r[0] && r[0].trim()));
+}
+
+/* ============================================================
+   KEYBOARD: Esc closes modals
+   ============================================================ */
+document.addEventListener("keydown", e=>{
+  if(e.key === "Escape"){ closeAssetModal(); closeEmployeeModal(); }
+});
+
+/* ============================================================
+   INIT
+   ============================================================ */
+renderAll();
+
+})();
+</script>
+</body>
+</html>
